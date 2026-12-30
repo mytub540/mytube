@@ -26,8 +26,6 @@ body {
     color: #e8faff;
 }
 
-/* Space background */
-
 .space {
     position: fixed;
     inset: 0;
@@ -78,8 +76,6 @@ body {
     inset: 75px;
 }
 
-/* Stars */
-
 .star {
     position: absolute;
     width: 2px;
@@ -94,8 +90,6 @@ body {
     from { opacity: .15; transform: scale(.7); }
     to { opacity: 1; transform: scale(1.7); }
 }
-
-/* Main panel */
 
 .panel {
     position: relative;
@@ -127,9 +121,7 @@ body {
     text-shadow: 0 0 12px #00bfff, 0 0 35px #0077ff;
 }
 
-.logo span {
-    color: #00d9ff;
-}
+.logo span { color: #00d9ff; }
 
 .line {
     width: 85px;
@@ -153,8 +145,6 @@ body {
     letter-spacing: 1px;
     margin-bottom: 30px;
 }
-
-/* Password boxes */
 
 .password-boxes {
     display: flex;
@@ -191,8 +181,6 @@ body {
     box-shadow: inset 0 0 12px rgba(0,190,255,.12);
 }
 
-/* Button */
-
 .enter-btn {
     width: 100%;
     padding: 14px;
@@ -214,8 +202,11 @@ body {
     transform: translateY(-2px);
 }
 
-.enter-btn:active {
-    transform: scale(.98);
+.enter-btn:active { transform: scale(.98); }
+
+.enter-btn:disabled {
+    opacity: .6;
+    cursor: wait;
 }
 
 .status {
@@ -280,7 +271,7 @@ body {
             <input type="password" maxlength="1" autocomplete="off" inputmode="text">
         </div>
 
-        <button class="enter-btn" type="submit">
+        <button class="enter-btn" id="enterBtn" type="submit">
             INITIALIZE ACCESS
         </button>
 
@@ -296,13 +287,48 @@ body {
 
 </div>
 
-<script>
-const boxes = [...document.querySelectorAll('#passwordBoxes input')];
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword
+} from
+"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+// Firebase configuration
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCgq0hU0f3XyE9dPmjR1sGAl_dl27zcWR4",
+    authDomain: "mytube-b3b4e.firebaseapp.com",
+    projectId: "mytube-b3b4e",
+    storageBucket: "mytube-b3b4e.firebasestorage.app",
+    messagingSenderId: "1089577165063",
+    appId: "1:1089577165063:web:6abaec3e50fa6aaa6a65a2",
+    measurementId: "G-CBW28SS0NB"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const boxes = [
+    ...document.querySelectorAll('#passwordBoxes input')
+];
+
 const statusText = document.getElementById('status');
+const enterBtn = document.getElementById('enterBtn');
+
+function showStatus(message, color = '#6c9bad') {
+    statusText.textContent = message;
+    statusText.style.color = color;
+}
 
 boxes.forEach((box, index) => {
 
     box.addEventListener('input', () => {
+
         const value = box.value.slice(-1);
         box.value = value;
 
@@ -328,18 +354,16 @@ boxes.forEach((box, index) => {
         if (e.key === 'ArrowRight' && index < 9) {
             boxes[index + 1].focus();
         }
-
-        if (e.key === 'Enter') {
-            document.getElementById('accessForm').requestSubmit();
-        }
     });
 
     box.addEventListener('paste', (e) => {
+
         e.preventDefault();
 
         const pasted = e.clipboardData.getData('text').slice(0, 10);
 
         [...pasted].forEach((char, i) => {
+
             if (boxes[i]) {
                 boxes[i].value = char;
                 boxes[i].classList.add('filled');
@@ -350,33 +374,80 @@ boxes.forEach((box, index) => {
     });
 });
 
-document.getElementById('accessForm').addEventListener('submit', (e) => {
+// Firebase login
+
+document.getElementById('accessForm')
+.addEventListener('submit', async (e) => {
+
     e.preventDefault();
 
     const password = boxes.map(box => box.value).join('');
 
     if (password.length !== 10) {
-        statusText.textContent = 'ERROR — COMPLETE ALL 10 CHARACTERS';
-        statusText.style.color = '#ff657d';
+        showStatus(
+            'ERROR — COMPLETE ALL 10 CHARACTERS',
+            '#ff657d'
+        );
+
         boxes.find(box => !box.value)?.focus();
         return;
     }
 
-    statusText.textContent = 'SECURITY SETUP PENDING';
-    statusText.style.color = '#00dfff';
+    enterBtn.disabled = true;
+    showStatus('VERIFYING IDENTITY...', '#00dfff');
+
+    try {
+
+        await signInWithEmailAndPassword(
+            auth,
+            'myyoutube540@gmail.com',
+            password
+        );
+
+        showStatus('ACCESS GRANTED — WELCOME', '#00ffae');
+
+        setTimeout(() => {
+            window.location.href = 'home.html';
+        }, 800);
+
+    } catch (error) {
+
+        console.error(error);
+
+        showStatus(
+            'ACCESS DENIED — INVALID ACCESS CODE',
+            '#ff657d'
+        );
+
+        boxes.forEach(box => {
+            box.value = '';
+            box.classList.remove('filled');
+        });
+
+        boxes[0].focus();
+
+    } finally {
+
+        enterBtn.disabled = false;
+    }
 });
 
 // Animated stars
+
 const space = document.querySelector('.space');
 
 for (let i = 0; i < 85; i++) {
+
     const star = document.createElement('div');
+
     star.className = 'star';
     star.style.left = Math.random() * 100 + '%';
     star.style.top = Math.random() * 100 + '%';
     star.style.animationDelay = Math.random() * 4 + 's';
+
     space.appendChild(star);
 }
+
 </script>
 
 </body>
