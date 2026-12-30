@@ -294,11 +294,11 @@ import { initializeApp } from
 
 import {
     getAuth,
-    signInWithEmailAndPassword
+    signInWithEmailAndPassword,
+    setPersistence,
+    browserLocalPersistence
 } from
 "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-// Firebase configuration
 
 const firebaseConfig = {
     apiKey: "AIzaSyCgq0hU0f3XyE9dPmjR1sGAl_dl27zcWR4",
@@ -374,8 +374,6 @@ boxes.forEach((box, index) => {
     });
 });
 
-// Firebase login
-
 document.getElementById('accessForm')
 .addEventListener('submit', async (e) => {
 
@@ -398,6 +396,10 @@ document.getElementById('accessForm')
 
     try {
 
+        // تثبيت جلسة تسجيل الدخول في المتصفح
+        await setPersistence(auth, browserLocalPersistence);
+
+        // تسجيل الدخول
         await signInWithEmailAndPassword(
             auth,
             'myyoutube540@gmail.com',
@@ -406,13 +408,12 @@ document.getElementById('accessForm')
 
         showStatus('ACCESS GRANTED — WELCOME', '#00ffae');
 
-        setTimeout(() => {
-            window.location.href = 'home.html';
-        }, 800);
+        // الانتقال إلى الصفحة الرئيسية بعد نجاح تسجيل الدخول
+        window.location.replace('home.html');
 
     } catch (error) {
 
-        console.error(error);
+        console.error('Firebase Login Error:', error);
 
         showStatus(
             'ACCESS DENIED — INVALID ACCESS CODE',
