@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYTUBE | Command Center</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 50% 0%, #102c43 0%, #050d18 55%, #02050b 100%);
+    color: #dffaff;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0,220,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,220,255,.035) 1px, transparent 1px);
+    background-size: 45px 45px;
+    pointer-events: none;
+}
+
+header {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 7%;
+    border-bottom: 1px solid rgba(0,225,255,.2);
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 7px;
+    color: #70f5ff;
+    text-shadow: 0 0 18px #00cfff;
+}
+
+.status {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #48e9bc;
+}
+
+main {
+    width: 90%;
+    max-width: 1050px;
+    margin: 55px auto;
+    position: relative;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.section-title h1 {
+    font-size: 25px;
+    letter-spacing: 5px;
+    color: #8af5ff;
+    text-shadow: 0 0 15px #00bde8;
+}
+
+.section-title p {
+    color: #688c9d;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-top: 12px;
+}
+
+.panel {
+    background: rgba(5,20,34,.82);
+    border: 1px solid rgba(0,220,255,.3);
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 0 35px rgba(0,180,255,.08);
+    margin-bottom: 25px;
+}
+
+.label {
+    display: block;
+    color: #60d9ee;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+.input-row {
+    display: flex;
+    gap: 12px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    background: #020b14;
+    border: 1px solid #17617b;
+    border-radius: 6px;
+    padding: 17px;
+    color: #bafaff;
+    outline: none;
+    font-size: 14px;
+    transition: .3s;
+}
+
+input:focus {
+    border-color: #00eaff;
+    box-shadow: 0 0 15px rgba(0,234,255,.2);
+}
+
+button {
+    cursor: pointer;
+    border: 1px solid #00dff5;
+    background: linear-gradient(135deg,#07516a,#087e99);
+    color: white;
+    padding: 0 25px;
+    border-radius: 6px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    transition: .3s;
+}
+
+button:hover {
+    background: #00a9c5;
+    box-shadow: 0 0 20px #00bde8;
+}
+
+.player-panel {
+    padding: 18px;
+}
+
+.player-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.player-heading span:first-child {
+    color: #62dff0;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.player-heading span:last-child {
+    color: #4cbd9f;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+#player-container {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #01050a;
+    border: 1px solid #14536b;
+    border-radius: 7px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#player {
+    width: 100%;
+    height: 100%;
+}
+
+.placeholder {
+    text-align: center;
+    color: #345a6b;
+    letter-spacing: 4px;
+    font-size: 12px;
+    line-height: 2.5;
+}
+
+.placeholder .symbol {
+    font-size: 40px;
+    color: #12647b;
+    display: block;
+}
+
+.message {
+    color: #f2b76c;
+    font-size: 12px;
+    margin-top: 15px;
+    min-height: 16px;
+}
+
+footer {
+    text-align: center;
+    color: #31566a;
+    font-size: 9px;
+    letter-spacing: 4px;
+    padding: 30px 10px;
+}
+
+#signout {
+    background: transparent;
+    border-color: #31566a;
+    color: #7ba9b7;
+    font-size: 10px;
+    padding: 10px 15px;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 20px 5%;
+    }
+    .logo {
+        font-size: 21px;
+        letter-spacing: 4px;
+    }
+    main {
+        margin: 35px auto;
+    }
+    .panel {
+        padding: 18px;
+    }
+    .input-row {
+        flex-direction: column;
+    }
+    .input-row button {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">MYTUBE</div>
+    <div>
+        <span class="status">● SYSTEM ONLINE</span>
+        <button id="signout">SIGN OUT</button>
+    </div>
+</header>
+
+<main>
+
+    <div class="section-title">
+        <h1>COMMAND CENTER</h1>
+        <p>VIDEO ACCESS INTERFACE</p>
+    </div>
+
+    <section class="panel">
+        <label class="label" for="videoURL">ENTER YOUTUBE VIDEO URL</label>
+
+        <div class="input-row">
+            <input
+                id="videoURL"
+                type="url"
+                placeholder="Paste YouTube video link here..."
+                autocomplete="off"
+            >
+            <button id="loadVideo">LOAD VIDEO</button>
+        </div>
+
+        <div class="message" id="message"></div>
+    </section>
+
+    <section class="panel player-panel">
+        <div class="player-heading">
+            <span>VIDEO TRANSMISSION</span>
+            <span>PLAYER READY</span>
+        </div>
+
+        <div id="player-container">
+            <div class="placeholder" id="placeholder">
+                <span class="symbol">◉</span>
+                AWAITING VIDEO SIGNAL
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    MYTUBE SYSTEMS // PERSONAL VIDEO INTERFACE
+</footer>
+
+<script type="module">
+import {
+    initializeApp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCg0q0hU0f3XyE9dPmjR1sGAl_dl27zcWR4",
+    authDomain: "mytube-b3b4e.firebaseapp.com",
+    projectId: "mytube-b3b4e",
+    storageBucket: "mytube-b3b4e.firebasestorage.app",
+    messagingSenderId: "1089577165063",
+    appId: "1:1089577165063:web:6abaec3e50fa6aaa6a65a2",
+    measurementId: "G-CBW28SS0NB"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+onAuthStateChanged(auth, (user) => {
+    if (!user) {
+        window.location.replace("index.html");
+    }
+});
+
+document.getElementById("signout").addEventListener("click", async () => {
+    await signOut(auth);
+    window.location.replace("index.html");
+});
+
+const input = document.getElementById("videoURL");
+const loadButton = document.getElementById("loadVideo");
+const message = document.getElementById("message");
+const container = document.getElementById("player-container");
+
+let player = null;
+let pendingVideoId = null;
+let apiReady = false;
+
+function getVideoId(url) {
+    try {
+        const parsed = new URL(url);
+        const host = parsed.hostname.replace(/^www\./, "");
+
+        if (host === "youtu.be") {
+            return parsed.pathname.split("/").filter(Boolean)[0] || null;
+        }
+
+        if (
+            host === "youtube.com" ||
+            host === "m.youtube.com" ||
+            host === "music.youtube.com"
+        ) {
+            if (parsed.pathname === "/watch") {
+                return parsed.searchParams.get("v");
+            }
+
+            const parts = parsed.pathname.split("/").filter(Boolean);
+
+            if (["embed", "shorts", "live"].includes(parts[0])) {
+                return parts[1] || null;
+            }
+        }
+
+        return null;
+    } catch {
+        return null;
+    }
+}
+
+function playVideo(videoId) {
+    document.getElementById("placeholder")?.remove();
+
+    if (player) {
+        player.loadVideoById(videoId);
+        return;
+    }
+
+    const playerElement = document.createElement("div");
+    playerElement.id = "player";
+    container.appendChild(playerElement);
+
+    player = new YT.Player("player", {
+        width: "100%",
+        height: "100%",
+        videoId: videoId,
+        playerVars: {
+            playsinline: 1,
+            rel: 0
+        },
+        events: {
+            onReady: () => {
+                message.textContent = "VIDEO PLAYER READY.";
+            },
+            onError: (event) => {
+                message.textContent =
+                    "VIDEO ERROR. THIS VIDEO MAY NOT ALLOW EMBEDDING.";
+            }
+        }
+    });
+}
+
+window.onYouTubeIframeAPIReady = () => {
+    apiReady = true;
+
+    if (pendingVideoId) {
+        playVideo(pendingVideoId);
+        pendingVideoId = null;
+    }
+};
+
+const youtubeScript = document.createElement("script");
+youtubeScript.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(youtubeScript);
+
+loadButton.addEventListener("click", () => {
+    const videoId = getVideoId(input.value.trim());
+
+    if (!videoId) {
+        message.textContent = "INVALID YOUTUBE LINK. PLEASE CHECK THE URL.";
+        return;
+    }
+
+    message.textContent = "LOADING VIDEO...";
+
+    if (apiReady && window.YT?.Player) {
+        playVideo(videoId);
+    } else {
+        pendingVideoId = videoId;
+    }
+});
+
+input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        loadButton.click();
+    }
+});
+</script>
+
+</body>
+</html>
