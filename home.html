@@ -294,6 +294,7 @@ footer {
 </footer>
 
 <script type="module">
+
 import {
     initializeApp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -301,11 +302,13 @@ import {
 import {
     getAuth,
     onAuthStateChanged,
-    signOut
+    signOut,
+    setPersistence,
+    browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyCg0q0hU0f3XyE9dPmjR1sGAl_dl27zcWR4",
+    apiKey: "AIzaSyCgq0hU0f3XyE9dPmjR1sGAl_dl27zcWR4",
     authDomain: "mytube-b3b4e.firebaseapp.com",
     projectId: "mytube-b3b4e",
     storageBucket: "mytube-b3b4e.firebasestorage.app",
@@ -317,28 +320,69 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-onAuthStateChanged(auth, (user) => {
-    if (!user) {
-        window.location.replace("index.html");
-    }
-});
-
-document.getElementById("signout").addEventListener("click", async () => {
-    await signOut(auth);
-    window.location.replace("index.html");
-});
-
 const input = document.getElementById("videoURL");
 const loadButton = document.getElementById("loadVideo");
 const message = document.getElementById("message");
 const container = document.getElementById("player-container");
+const signoutButton = document.getElementById("signout");
+
+// التحقق من جلسة المستخدم بعد تهيئة Firebase
+async function initializeAuthentication() {
+
+    try {
+
+        await setPersistence(auth, browserLocalPersistence);
+
+        onAuthStateChanged(auth, (user) => {
+
+            if (!user) {
+                window.location.replace("index.html");
+                return;
+            }
+
+            console.log("MYTUBE: User authenticated.");
+        });
+
+    } catch (error) {
+
+        console.error("Authentication initialization error:", error);
+
+        message.textContent =
+            "AUTHENTICATION ERROR. PLEASE RELOAD THE PAGE.";
+
+    }
+}
+
+initializeAuthentication();
+
+// تسجيل الخروج
+signoutButton.addEventListener("click", async () => {
+
+    signoutButton.disabled = true;
+
+    try {
+
+        await signOut(auth);
+        window.location.replace("index.html");
+
+    } catch (error) {
+
+        console.error("Sign out error:", error);
+
+        signoutButton.disabled = false;
+
+    }
+
+});
 
 let player = null;
 let pendingVideoId = null;
 let apiReady = false;
 
 function getVideoId(url) {
+
     try {
+
         const parsed = new URL(url);
         const host = parsed.hostname.replace(/^www\./, "");
 
@@ -351,6 +395,7 @@ function getVideoId(url) {
             host === "m.youtube.com" ||
             host === "music.youtube.com"
         ) {
+
             if (parsed.pathname === "/watch") {
                 return parsed.searchParams.get("v");
             }
@@ -360,20 +405,28 @@ function getVideoId(url) {
             if (["embed", "shorts", "live"].includes(parts[0])) {
                 return parts[1] || null;
             }
+
         }
 
         return null;
+
     } catch {
+
         return null;
+
     }
+
 }
 
 function playVideo(videoId) {
+
     document.getElementById("placeholder")?.remove();
 
     if (player) {
+
         player.loadVideoById(videoId);
         return;
+
     }
 
     const playerElement = document.createElement("div");
@@ -381,32 +434,50 @@ function playVideo(videoId) {
     container.appendChild(playerElement);
 
     player = new YT.Player("player", {
+
         width: "100%",
         height: "100%",
         videoId: videoId,
+
         playerVars: {
             playsinline: 1,
             rel: 0
         },
+
         events: {
+
             onReady: () => {
+
                 message.textContent = "VIDEO PLAYER READY.";
+
             },
+
             onError: (event) => {
+
+                console.error("YouTube Player Error:", event.data);
+
                 message.textContent =
                     "VIDEO ERROR. THIS VIDEO MAY NOT ALLOW EMBEDDING.";
+
             }
+
         }
+
     });
+
 }
 
 window.onYouTubeIframeAPIReady = () => {
+
     apiReady = true;
 
     if (pendingVideoId) {
+
         playVideo(pendingVideoId);
         pendingVideoId = null;
+
     }
+
 };
 
 const youtubeScript = document.createElement("script");
@@ -414,27 +485,40 @@ youtubeScript.src = "https://www.youtube.com/iframe_api";
 document.head.appendChild(youtubeScript);
 
 loadButton.addEventListener("click", () => {
+
     const videoId = getVideoId(input.value.trim());
 
     if (!videoId) {
-        message.textContent = "INVALID YOUTUBE LINK. PLEASE CHECK THE URL.";
+
+        message.textContent =
+            "INVALID YOUTUBE LINK. PLEASE CHECK THE URL.";
+
         return;
+
     }
 
     message.textContent = "LOADING VIDEO...";
 
     if (apiReady && window.YT?.Player) {
+
         playVideo(videoId);
+
     } else {
+
         pendingVideoId = videoId;
+
     }
+
 });
 
 input.addEventListener("keydown", (event) => {
+
     if (event.key === "Enter") {
         loadButton.click();
     }
+
 });
+
 </script>
 
 </body>
