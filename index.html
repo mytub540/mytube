@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYTUBE | Secure Access</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #030811;
+    font-family: 'Rajdhani', sans-serif;
+    color: #e8faff;
+}
+
+/* Space background */
+
+.space {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 50%, #102a43 0%, #071321 42%, #02050b 100%);
+}
+
+.grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,190,255,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,190,255,.045) 1px, transparent 1px);
+    background-size: 45px 45px;
+    mask-image: radial-gradient(ellipse, black, transparent 80%);
+    animation: gridMove 18s linear infinite;
+}
+
+@keyframes gridMove {
+    to { transform: perspective(500px) rotateX(8deg) translateY(45px); }
+}
+
+.orb {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border: 1px solid rgba(0,200,255,.12);
+    border-radius: 50%;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    box-shadow:
+      0 0 70px rgba(0,160,255,.06),
+      inset 0 0 70px rgba(0,160,255,.05);
+}
+
+.orb::before,
+.orb::after {
+    content: "";
+    position: absolute;
+    inset: 35px;
+    border: 1px solid rgba(0,200,255,.09);
+    border-radius: 50%;
+}
+
+.orb::after {
+    inset: 75px;
+}
+
+/* Stars */
+
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #b7f3ff;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #00cfff;
+    animation: twinkle 3s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: .15; transform: scale(.7); }
+    to { opacity: 1; transform: scale(1.7); }
+}
+
+/* Main panel */
+
+.panel {
+    position: relative;
+    z-index: 2;
+    width: min(92%, 490px);
+    padding: 52px 35px 42px;
+    text-align: center;
+    border: 1px solid rgba(0,204,255,.35);
+    border-radius: 18px;
+    background: rgba(5,18,32,.78);
+    backdrop-filter: blur(18px);
+    box-shadow:
+      0 0 35px rgba(0,174,255,.12),
+      inset 0 0 30px rgba(0,174,255,.035);
+    animation: appear 1.2s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(25px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: 7px;
+    color: #e8fbff;
+    text-shadow: 0 0 12px #00bfff, 0 0 35px #0077ff;
+}
+
+.logo span {
+    color: #00d9ff;
+}
+
+.line {
+    width: 85px;
+    height: 2px;
+    margin: 17px auto 27px;
+    background: linear-gradient(90deg, transparent, #00d9ff, transparent);
+    box-shadow: 0 0 12px #00bfff;
+}
+
+.subtitle {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: #78dff8;
+    margin-bottom: 12px;
+}
+
+.description {
+    color: #7597a9;
+    font-size: 16px;
+    letter-spacing: 1px;
+    margin-bottom: 30px;
+}
+
+/* Password boxes */
+
+.password-boxes {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto 29px;
+    direction: ltr;
+}
+
+.password-boxes input {
+    width: 34px;
+    height: 48px;
+    border: 1px solid rgba(0,193,255,.35);
+    border-radius: 7px;
+    outline: none;
+    background: rgba(0,125,180,.07);
+    color: #00eaff;
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 19px;
+    caret-color: #00eaff;
+    transition: .25s;
+}
+
+.password-boxes input:focus {
+    border-color: #00eaff;
+    background: rgba(0,190,255,.13);
+    box-shadow: 0 0 14px rgba(0,210,255,.35);
+    transform: translateY(-3px);
+}
+
+.password-boxes input.filled {
+    border-color: rgba(0,225,255,.75);
+    box-shadow: inset 0 0 12px rgba(0,190,255,.12);
+}
+
+/* Button */
+
+.enter-btn {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #00cfff;
+    border-radius: 7px;
+    background: linear-gradient(90deg, #07365a, #087d9f, #07365a);
+    background-size: 200% 100%;
+    color: white;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    cursor: pointer;
+    transition: .35s;
+}
+
+.enter-btn:hover {
+    background-position: 100% 0;
+    box-shadow: 0 0 25px rgba(0,205,255,.4);
+    transform: translateY(-2px);
+}
+
+.enter-btn:active {
+    transform: scale(.98);
+}
+
+.status {
+    min-height: 23px;
+    margin-top: 19px;
+    color: #6c9bad;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.footer {
+    margin-top: 29px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: #456476;
+}
+
+@media(max-width: 420px) {
+    .panel { padding: 40px 14px 32px; }
+    .logo { font-size: 29px; }
+    .password-boxes { gap: 5px; }
+    .password-boxes input {
+        width: 29px;
+        height: 43px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="space">
+    <div class="grid"></div>
+    <div class="orb"></div>
+</div>
+
+<div class="panel">
+
+    <div class="logo">MY<span>TUBE</span></div>
+
+    <div class="line"></div>
+
+    <div class="subtitle">IDENTITY VERIFICATION</div>
+
+    <div class="description">
+        Enter your 10-digit access code
+    </div>
+
+    <form id="accessForm">
+
+        <div class="password-boxes" id="passwordBoxes">
+            <input type="password" maxlength="1" autocomplete="off" inputmode="text" autofocus>
+            <input type="password" maxlength="1" autocomplete="off" inputmode="text">
+            <input type="password" maxlength="1" autocomplete="off" inputmode="text">
+            <input type="password" maxlength="1" autocomplete="off" inputmode="text">
+            <input type="password" maxlength="1" autocomplete="off" inputmode="text">
+            <input type="password" maxlength="1" autocomplete="off" inputmode="text">
+            <input type="password" maxlength="1" autocomplete="off" inputmode="text">
+            <input type="password" maxlength="1" autocomplete="off" inputmode="text">
+            <input type="password" maxlength="1" autocomplete="off" inputmode="text">
+            <input type="password" maxlength="1" autocomplete="off" inputmode="text">
+        </div>
+
+        <button class="enter-btn" type="submit">
+            INITIALIZE ACCESS
+        </button>
+
+    </form>
+
+    <div class="status" id="status">
+        SYSTEM READY — AWAITING INPUT
+    </div>
+
+    <div class="footer">
+        MYTUBE SECURE ENVIRONMENT
+    </div>
+
+</div>
+
+<script>
+const boxes = [...document.querySelectorAll('#passwordBoxes input')];
+const statusText = document.getElementById('status');
+
+boxes.forEach((box, index) => {
+
+    box.addEventListener('input', () => {
+        const value = box.value.slice(-1);
+        box.value = value;
+
+        box.classList.toggle('filled', !!value);
+
+        if (value && index < 9) {
+            boxes[index + 1].focus();
+        }
+    });
+
+    box.addEventListener('keydown', (e) => {
+
+        if (e.key === 'Backspace' && !box.value && index > 0) {
+            boxes[index - 1].focus();
+            boxes[index - 1].value = '';
+            boxes[index - 1].classList.remove('filled');
+        }
+
+        if (e.key === 'ArrowLeft' && index > 0) {
+            boxes[index - 1].focus();
+        }
+
+        if (e.key === 'ArrowRight' && index < 9) {
+            boxes[index + 1].focus();
+        }
+
+        if (e.key === 'Enter') {
+            document.getElementById('accessForm').requestSubmit();
+        }
+    });
+
+    box.addEventListener('paste', (e) => {
+        e.preventDefault();
+
+        const pasted = e.clipboardData.getData('text').slice(0, 10);
+
+        [...pasted].forEach((char, i) => {
+            if (boxes[i]) {
+                boxes[i].value = char;
+                boxes[i].classList.add('filled');
+            }
+        });
+
+        boxes[Math.min(pasted.length, 9)].focus();
+    });
+});
+
+document.getElementById('accessForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const password = boxes.map(box => box.value).join('');
+
+    if (password.length !== 10) {
+        statusText.textContent = 'ERROR — COMPLETE ALL 10 CHARACTERS';
+        statusText.style.color = '#ff657d';
+        boxes.find(box => !box.value)?.focus();
+        return;
+    }
+
+    statusText.textContent = 'SECURITY SETUP PENDING';
+    statusText.style.color = '#00dfff';
+});
+
+// Animated stars
+const space = document.querySelector('.space');
+
+for (let i = 0; i < 85; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = Math.random() * 4 + 's';
+    space.appendChild(star);
+}
+</script>
+
+</body>
+</html>
