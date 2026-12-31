@@ -178,6 +178,10 @@ button:disabled {
     margin-top: 15px;
 }
 
+.account-state.connected {
+    color: #48e9bc;
+}
+
 .account-message {
     color: #f2b76c;
     font-size: 12px;
@@ -313,7 +317,6 @@ footer {
         <p>VIDEO ACCESS INTERFACE</p>
     </div>
 
-    <!-- YOUTUBE ACCOUNTS -->
     <section class="panel">
 
         <label class="label">YOUTUBE ACCOUNTS</label>
@@ -328,7 +331,7 @@ footer {
                 </button>
 
                 <div class="account-state" id="accountState1">
-                    NOT CONNECTED
+                    CHECKING STATUS...
                 </div>
             </div>
 
@@ -340,7 +343,7 @@ footer {
                 </button>
 
                 <div class="account-state" id="accountState2">
-                    NOT CONNECTED
+                    CHECKING STATUS...
                 </div>
             </div>
 
@@ -350,7 +353,6 @@ footer {
 
     </section>
 
-    <!-- VIDEO URL -->
     <section class="panel">
 
         <label class="label" for="videoURL">
@@ -374,7 +376,6 @@ footer {
 
     </section>
 
-    <!-- VIDEO PLAYER -->
     <section class="panel player-panel">
 
         <div class="player-heading">
@@ -435,6 +436,73 @@ const signoutButton = document.getElementById("signout");
 const OAUTH_SERVER =
     "https://mytube-oauth.myyoutube540.workers.dev";
 
+// Read saved account statuses from Cloudflare
+async function loadAccountStatuses() {
+
+    const state1 = document.getElementById("accountState1");
+    const state2 = document.getElementById("accountState2");
+    const accountMessage = document.getElementById("accountMessage");
+
+    try {
+
+        const response = await fetch(
+            `${OAUTH_SERVER}/oauth/status`,
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Status request failed");
+        }
+
+        const result = await response.json();
+
+        const accounts = result.accounts || {};
+
+        updateAccountStatus(
+            state1,
+            accounts.account1?.connected === true
+        );
+
+        updateAccountStatus(
+            state2,
+            accounts.account2?.connected === true
+        );
+
+        accountMessage.textContent = "";
+
+    } catch (error) {
+
+        console.error("Account status error:", error);
+
+        state1.textContent = "STATUS UNAVAILABLE";
+        state2.textContent = "STATUS UNAVAILABLE";
+
+        state1.classList.remove("connected");
+        state2.classList.remove("connected");
+
+        accountMessage.textContent =
+            "UNABLE TO LOAD ACCOUNT STATUS.";
+
+    }
+
+}
+
+function updateAccountStatus(element, connected) {
+
+    if (connected) {
+
+        element.textContent = "CONNECTED";
+        element.classList.add("connected");
+
+    } else {
+
+        element.textContent = "NOT CONNECTED";
+        element.classList.remove("connected");
+
+    }
+
+}
+
 // Authentication
 async function initializeAuthentication() {
 
@@ -465,6 +533,9 @@ async function initializeAuthentication() {
 }
 
 initializeAuthentication();
+
+// Load account status when page opens
+loadAccountStatuses();
 
 // Sign out
 signoutButton.addEventListener("click", async () => {
