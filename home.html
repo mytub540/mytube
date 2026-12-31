@@ -139,6 +139,53 @@ button:hover {
     box-shadow: 0 0 20px #00bde8;
 }
 
+button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.account-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.account-card {
+    background: rgba(0,15,27,.75);
+    border: 1px solid #17617b;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+}
+
+.account-number {
+    color: #5de7f7;
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-bottom: 17px;
+}
+
+.account-card button {
+    width: 100%;
+    min-height: 48px;
+    font-size: 11px;
+}
+
+.account-state {
+    color: #688c9d;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 15px;
+}
+
+.account-message {
+    color: #f2b76c;
+    font-size: 12px;
+    margin-top: 18px;
+    min-height: 16px;
+    text-align: center;
+}
+
 .player-panel {
     padding: 18px;
 }
@@ -220,21 +267,30 @@ footer {
     header {
         padding: 20px 5%;
     }
+
     .logo {
         font-size: 21px;
         letter-spacing: 4px;
     }
+
     main {
         margin: 35px auto;
     }
+
     .panel {
         padding: 18px;
     }
+
     .input-row {
         flex-direction: column;
     }
+
     .input-row button {
         padding: 16px;
+    }
+
+    .account-grid {
+        grid-template-columns: 1fr;
     }
 }
 </style>
@@ -257,34 +313,84 @@ footer {
         <p>VIDEO ACCESS INTERFACE</p>
     </div>
 
+    <!-- YOUTUBE ACCOUNTS -->
     <section class="panel">
-        <label class="label" for="videoURL">ENTER YOUTUBE VIDEO URL</label>
+
+        <label class="label">YOUTUBE ACCOUNTS</label>
+
+        <div class="account-grid">
+
+            <div class="account-card">
+                <div class="account-number">ACCOUNT 01</div>
+
+                <button id="connectAccount1">
+                    CONNECT ACCOUNT 01
+                </button>
+
+                <div class="account-state" id="accountState1">
+                    NOT CONNECTED
+                </div>
+            </div>
+
+            <div class="account-card">
+                <div class="account-number">ACCOUNT 02</div>
+
+                <button id="connectAccount2">
+                    CONNECT ACCOUNT 02
+                </button>
+
+                <div class="account-state" id="accountState2">
+                    NOT CONNECTED
+                </div>
+            </div>
+
+        </div>
+
+        <div class="account-message" id="accountMessage"></div>
+
+    </section>
+
+    <!-- VIDEO URL -->
+    <section class="panel">
+
+        <label class="label" for="videoURL">
+            ENTER YOUTUBE VIDEO URL
+        </label>
 
         <div class="input-row">
+
             <input
                 id="videoURL"
                 type="url"
                 placeholder="Paste YouTube video link here..."
                 autocomplete="off"
             >
+
             <button id="loadVideo">LOAD VIDEO</button>
+
         </div>
 
         <div class="message" id="message"></div>
+
     </section>
 
+    <!-- VIDEO PLAYER -->
     <section class="panel player-panel">
+
         <div class="player-heading">
             <span>VIDEO TRANSMISSION</span>
             <span>PLAYER READY</span>
         </div>
 
         <div id="player-container">
+
             <div class="placeholder" id="placeholder">
                 <span class="symbol">◉</span>
                 AWAITING VIDEO SIGNAL
             </div>
+
         </div>
+
     </section>
 
 </main>
@@ -326,7 +432,10 @@ const message = document.getElementById("message");
 const container = document.getElementById("player-container");
 const signoutButton = document.getElementById("signout");
 
-// التحقق من جلسة المستخدم بعد تهيئة Firebase
+const OAUTH_SERVER =
+    "https://mytube-oauth.myyoutube540.workers.dev";
+
+// Authentication
 async function initializeAuthentication() {
 
     try {
@@ -341,6 +450,7 @@ async function initializeAuthentication() {
             }
 
             console.log("MYTUBE: User authenticated.");
+
         });
 
     } catch (error) {
@@ -351,11 +461,12 @@ async function initializeAuthentication() {
             "AUTHENTICATION ERROR. PLEASE RELOAD THE PAGE.";
 
     }
+
 }
 
 initializeAuthentication();
 
-// تسجيل الخروج
+// Sign out
 signoutButton.addEventListener("click", async () => {
 
     signoutButton.disabled = true;
@@ -375,6 +486,46 @@ signoutButton.addEventListener("click", async () => {
 
 });
 
+// Google account connection
+function connectYouTubeAccount(account, button, stateElement) {
+
+    button.disabled = true;
+
+    document.getElementById("accountMessage").textContent =
+        "REDIRECTING TO GOOGLE AUTHORIZATION...";
+
+    stateElement.textContent = "AUTHORIZATION STARTED";
+
+    const authorizationURL =
+        `${OAUTH_SERVER}/oauth/start?account=${encodeURIComponent(account)}`;
+
+    window.location.href = authorizationURL;
+
+}
+
+document.getElementById("connectAccount1")
+.addEventListener("click", function () {
+
+    connectYouTubeAccount(
+        "account1",
+        this,
+        document.getElementById("accountState1")
+    );
+
+});
+
+document.getElementById("connectAccount2")
+.addEventListener("click", function () {
+
+    connectYouTubeAccount(
+        "account2",
+        this,
+        document.getElementById("accountState2")
+    );
+
+});
+
+// YouTube Player
 let player = null;
 let pendingVideoId = null;
 let apiReady = false;
